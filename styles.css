@@ -1,0 +1,861 @@
+/* =====================================================
+   TASKFLOW — styles.css
+   Sistema de diseño editorial minimalista.
+   Arquitectura: Design Tokens → Base → Layout → Componentes → Utilidades → Dark Mode → Media Queries
+   ===================================================== */
+
+
+/* ─────────────────────────────────────────────────────
+   1. DESIGN TOKENS — Variables CSS
+   Central de control del sistema visual.
+   Para escalar a React Native: estos tokens se exportan
+   como constantes JS o variables de tema.
+───────────────────────────────────────────────────── */
+:root {
+  /* Colores base (modo claro) */
+  --bg-page:        #f7f5f0;
+  --bg-card:        #ffffff;
+  --bg-input:       #f0ede6;
+  --bg-hover:       #e8e5de;
+  --bg-muted:       #ede9e1;
+
+  /* Tipografía */
+  --text-primary:   #111009;
+  --text-secondary: #6b6457;
+  --text-placeholder: #b0a898;
+  --text-inverse:   #f7f5f0;
+
+  /* Acento principal: terracota cálido */
+  --accent:         #c84b2f;
+  --accent-light:   rgba(200, 75, 47, 0.10);
+  --accent-hover:   #a83a20;
+  --accent-shadow:  rgba(200, 75, 47, 0.30);
+
+  /* Verde completado */
+  --done:           #3a9e72;
+  --done-light:     rgba(58, 158, 114, 0.10);
+  --done-shadow:    rgba(58, 158, 114, 0.25);
+
+  /* Rojo peligro */
+  --danger:         #d93535;
+  --danger-light:   rgba(217, 53, 53, 0.10);
+  --danger-hover:   #b52c2c;
+  --danger-shadow:  rgba(217, 53, 53, 0.30);
+
+  /* Bordes y sombras */
+  --border:         rgba(0, 0, 0, 0.07);
+  --border-focus:   var(--accent);
+  --shadow-sm:      0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px var(--border);
+  --shadow-md:      0 4px 16px rgba(0,0,0,0.08), 0 0 0 1px var(--border);
+  --shadow-lg:      0 12px 40px rgba(0,0,0,0.14);
+
+  /* Espaciado */
+  --space-xs:  0.375rem;   /*  6px */
+  --space-sm:  0.75rem;    /* 12px */
+  --space-md:  1.25rem;    /* 20px */
+  --space-lg:  2rem;       /* 32px */
+  --space-xl:  3rem;       /* 48px */
+
+  /* Radios */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  /* Tipografías */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Transiciones */
+  --ease:     cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast:   0.15s;
+  --t-med:    0.25s;
+  --t-slow:   0.4s;
+
+  /* Layout */
+  --app-max-width: 620px;
+}
+
+
+/* ─────────────────────────────────────────────────────
+   2. RESET & BASE
+───────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  /* safe-area para dispositivos con notch */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--t-med) var(--ease), color var(--t-med) var(--ease);
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent; /* elimina flash azul en mobile */
+}
+
+input {
+  font-family: var(--font-body);
+  border: none;
+  outline: none;
+}
+
+ul, ol { list-style: none; }
+em { font-style: italic; }
+
+
+/* ─────────────────────────────────────────────────────
+   3. LAYOUT — App shell
+───────────────────────────────────────────────────── */
+.app-shell {
+  width: 100%;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md) var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  /* Animación de entrada al cargar */
+  animation: appFadeUp var(--t-slow) var(--ease-out) both;
+}
+
+@keyframes appFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ─────────────────────────────────────────────────────
+   4. HEADER
+───────────────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-xs) 0;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.brand-name em {
+  color: var(--accent);
+}
+
+/* Badge contador de pendientes */
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  transition: transform var(--t-fast) var(--ease-spring), background var(--t-med) var(--ease);
+}
+
+.brand-badge[data-count="0"] {
+  background: var(--bg-muted);
+  color: var(--text-placeholder);
+}
+
+/* Botón ícono genérico */
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease-spring);
+}
+
+.btn-icon:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  transform: scale(1.06);
+}
+
+.btn-icon:active { transform: scale(0.94); }
+
+#iconMoon { display: none; }
+
+
+/* ─────────────────────────────────────────────────────
+   5. HERO — Título editorial
+───────────────────────────────────────────────────── */
+.hero {
+  padding: var(--space-sm) 0 var(--space-xs);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.hero-title em {
+  color: var(--accent);
+}
+
+.hero-sub {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  min-height: 1.4em; /* evita layout shift al actualizar */
+}
+
+
+/* ─────────────────────────────────────────────────────
+   6. INPUT — Agregar tarea
+───────────────────────────────────────────────────── */
+.input-section { position: relative; }
+
+.input-wrapper {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: stretch;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+  box-shadow: var(--shadow-md);
+  transition: box-shadow var(--t-med) var(--ease);
+}
+
+/* Glow al enfocar */
+.input-wrapper:focus-within {
+  box-shadow: var(--shadow-md), 0 0 0 3px var(--accent-light);
+}
+
+.task-input {
+  flex: 1;
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  caret-color: var(--accent);
+  min-width: 0; /* evita overflow en flex */
+}
+
+.task-input::placeholder {
+  color: var(--text-placeholder);
+  font-weight: 400;
+}
+
+
+/* ─────────────────────────────────────────────────────
+   7. BOTONES — Sistema de variantes
+───────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.6rem 1.1rem;
+  white-space: nowrap;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.btn:active { transform: scale(0.96); }
+
+/* Primario (terracota) */
+.btn--primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 12px var(--accent-shadow);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 6px 18px var(--accent-shadow);
+}
+
+/* Ghost (transparente) */
+.btn--ghost {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.btn--ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Peligro (rojo) */
+.btn--danger {
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 4px 12px var(--danger-shadow);
+}
+
+.btn--danger:hover {
+  background: var(--danger-hover);
+}
+
+/* Botón agregar: ícono + label */
+.btn--add { border-radius: var(--radius-sm); }
+
+.btn-label {
+  display: none; /* oculto en mobile, visible en desktop */
+}
+
+
+/* ─────────────────────────────────────────────────────
+   8. FILTROS — Pills de navegación
+───────────────────────────────────────────────────── */
+.filter-nav {
+  display: flex;
+  gap: var(--space-xs);
+  background: var(--bg-card);
+  padding: 5px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.5rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition:
+    background var(--t-med) var(--ease),
+    color var(--t-med) var(--ease),
+    box-shadow var(--t-med) var(--ease);
+}
+
+.filter-pill:hover:not(.active) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.filter-pill.active {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .filter-pill.active {
+  background: var(--bg-input);
+}
+
+/* Contador dentro del pill */
+.pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--bg-muted);
+  color: var(--text-placeholder);
+  transition: background var(--t-med) var(--ease), color var(--t-med) var(--ease);
+}
+
+.filter-pill.active .pill-count {
+  background: var(--accent);
+  color: #fff;
+}
+
+
+/* ─────────────────────────────────────────────────────
+   9. LISTA DE TAREAS
+───────────────────────────────────────────────────── */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 80px; /* reserva espacio para evitar layout jumps */
+}
+
+
+/* ─────────────────────────────────────────────────────
+   10. TASK ITEM — Componente principal
+───────────────────────────────────────────────────── */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-sm);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--t-med) var(--ease),
+    box-shadow var(--t-med) var(--ease),
+    opacity var(--t-med) var(--ease);
+
+  /* Animación de entrada */
+  animation: taskSlideIn var(--t-med) var(--ease-out) both;
+}
+
+@keyframes taskSlideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Línea de acento lateral */
+.task-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 25%; bottom: 25%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease), top var(--t-med) var(--ease), bottom var(--t-med) var(--ease);
+}
+
+.task-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.task-item:hover::before { opacity: 0.6; }
+
+/* Estado completado */
+.task-item.completed::before { background: var(--done); opacity: 0.5; top: 20%; bottom: 20%; }
+.task-item.completed { opacity: 0.7; }
+.task-item.completed:hover { opacity: 0.9; }
+
+/* Animación de salida */
+.task-item.is-removing {
+  animation: taskSlideOut var(--t-med) var(--ease) forwards;
+}
+
+@keyframes taskSlideOut {
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+}
+
+
+/* Checkbox custom */
+.task-checkbox {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 2px solid var(--border);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease-spring);
+}
+
+.task-checkbox:hover { border-color: var(--done); transform: scale(1.1); }
+
+.task-item.completed .task-checkbox {
+  background: var(--done);
+  border-color: var(--done);
+}
+
+.check-svg {
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease-spring);
+}
+
+.task-item.completed .check-svg { opacity: 1; transform: scale(1); }
+
+
+/* Cuerpo del texto */
+.task-body { flex: 1; min-width: 0; }
+
+.task-text {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  word-break: break-word;
+  transition: color var(--t-med) var(--ease);
+}
+
+.task-item.completed .task-text {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-placeholder);
+  color: var(--text-placeholder);
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: 3px;
+}
+
+.task-date {
+  font-size: 0.72rem;
+  color: var(--text-placeholder);
+  font-weight: 400;
+}
+
+/* Campo edición inline */
+.task-edit-input {
+  width: 100%;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  caret-color: var(--accent);
+  border: 2px solid var(--accent-light);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.task-edit-input:focus { border-color: var(--accent); }
+
+
+/* Acciones del ítem */
+.task-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.task-item:hover .task-actions,
+.task-item:focus-within .task-actions {
+  opacity: 1;
+}
+
+.btn-task {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--text-placeholder);
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease-spring);
+}
+
+.btn-task:active { transform: scale(0.9); }
+
+.btn-task--edit:hover {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.btn-task--delete:hover {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.btn-task--save:hover {
+  background: var(--done-light);
+  color: var(--done);
+}
+
+
+/* ─────────────────────────────────────────────────────
+   11. EMPTY STATE
+───────────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-md);
+  text-align: center;
+  animation: appFadeUp var(--t-med) var(--ease-out) both;
+}
+
+.empty-illustration {
+  font-size: 3rem;
+  opacity: 0.3;
+  filter: grayscale(0.5);
+  margin-bottom: var(--space-xs);
+}
+
+.empty-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.empty-sub {
+  font-size: 0.82rem;
+  color: var(--text-placeholder);
+  max-width: 260px;
+}
+
+
+/* ─────────────────────────────────────────────────────
+   12. MODAL
+───────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+.modal-overlay.is-open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-box {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  width: 100%;
+  max-width: 360px;
+  box-shadow: var(--shadow-lg);
+  transform: scale(0.92) translateY(12px);
+  transition: transform var(--t-med) var(--ease-spring);
+  text-align: center;
+}
+
+.modal-overlay.is-open .modal-box {
+  transform: scale(1) translateY(0);
+}
+
+.modal-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--danger-light);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-sm);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+}
+
+.modal-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-lg);
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.modal-actions .btn { flex: 1; justify-content: center; }
+
+
+/* ─────────────────────────────────────────────────────
+   13. TOASTS
+───────────────────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  z-index: 300;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--text-primary);
+  color: var(--bg-page);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn var(--t-med) var(--ease-spring) both;
+  pointer-events: all;
+  max-width: 280px;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(20px) scale(0.92); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.toast.is-leaving {
+  animation: toastOut var(--t-fast) var(--ease) forwards;
+}
+
+@keyframes toastOut {
+  to { opacity: 0; transform: translateX(16px); }
+}
+
+
+/* ─────────────────────────────────────────────────────
+   14. FOOTER
+───────────────────────────────────────────────────── */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  font-size: 0.75rem;
+  color: var(--text-placeholder);
+  padding-top: var(--space-sm);
+}
+
+.footer-dot { opacity: 0.4; }
+
+
+/* ─────────────────────────────────────────────────────
+   15. MODO OSCURO — Data attribute
+───────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg-page:        #0d0d0c;
+  --bg-card:        #1a1917;
+  --bg-input:       #222120;
+  --bg-hover:       #2a2927;
+  --bg-muted:       #222120;
+
+  --text-primary:   #f0ede6;
+  --text-secondary: #918d84;
+  --text-placeholder: #5a5750;
+  --text-inverse:   #0d0d0c;
+
+  --accent:         #e06040;
+  --accent-light:   rgba(224, 96, 64, 0.12);
+  --accent-hover:   #c94e2e;
+  --accent-shadow:  rgba(224, 96, 64, 0.25);
+
+  --done:           #4aaa7a;
+  --done-light:     rgba(74, 170, 122, 0.12);
+
+  --danger:         #e04444;
+  --danger-light:   rgba(224, 68, 68, 0.12);
+  --danger-hover:   #c43535;
+  --danger-shadow:  rgba(224, 68, 68, 0.25);
+
+  --border:         rgba(255, 255, 255, 0.06);
+  --shadow-sm:      0 1px 4px rgba(0,0,0,0.3), 0 0 0 1px var(--border);
+  --shadow-md:      0 4px 16px rgba(0,0,0,0.4), 0 0 0 1px var(--border);
+  --shadow-lg:      0 12px 40px rgba(0,0,0,0.6);
+}
+
+/* Ajustes de íconos en modo oscuro */
+[data-theme="dark"] #iconSun  { display: none; }
+[data-theme="dark"] #iconMoon { display: block; }
+
+
+/* ─────────────────────────────────────────────────────
+   16. MEDIA QUERIES — Mobile first → Desktop
+───────────────────────────────────────────────────── */
+
+/* Desde 480px: mostrar label del botón agregar */
+@media (min-width: 480px) {
+  .btn-label { display: inline; }
+  .btn--add { padding: 0.65rem 1.1rem 0.65rem 0.85rem; }
+  .app-shell { padding: var(--space-lg) var(--space-lg) var(--space-xl); }
+}
+
+/* Desde 640px: más espacio y fuente más grande */
+@media (min-width: 640px) {
+  .hero-sub { font-size: 0.9375rem; }
+  .task-item { padding: 0.85rem 1rem; }
+}
+
+/* Siempre visible en móvil (sin hover) */
+@media (hover: none) {
+  .task-actions { opacity: 1; }
+}
+
+/* Reducir movimiento para accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
